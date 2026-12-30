@@ -10,52 +10,64 @@ const $ = (id) => document.getElementById(id);
 const form = $('quote');
 const isCalm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* ---------- menu ---------- */
+/* ---------- menu: one button that turns into its own X ---------- */
+const root = document.documentElement;
 const menu = $('menu');
 const burger = $('burger');
+const isMenuOpen = () => root.classList.contains('menu-open');
 function setMenu(isOpen) {
-  menu.classList.toggle('open', isOpen);
+  root.classList.toggle('menu-open', isOpen);
+  root.classList.toggle('locked', isOpen);
   burger.setAttribute('aria-expanded', String(isOpen));
-  document.body.style.overflow = isOpen ? 'hidden' : '';
-  (isOpen ? $('menu-close') : burger).focus({ preventScroll: true });
+  burger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
 }
-burger.addEventListener('click', () => setMenu(true));
-$('menu-close').addEventListener('click', () => setMenu(false));
+burger.addEventListener('click', () => setMenu(!isMenuOpen()));
+$('nav').querySelector('.mark').addEventListener('click', () => setMenu(false));
 menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-menu.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') setMenu(false);
+document.addEventListener('keydown', (e) => {
+  if (!isMenuOpen()) return;
+  if (e.key === 'Escape') { setMenu(false); burger.focus({ preventScroll: true }); }
   if (e.key !== 'Tab') return;
-  const stops = [...menu.querySelectorAll('a,button')];
-  const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
-  if (document.activeElement !== edge) return;
+  const stops = [burger, ...menu.querySelectorAll('a')];
+  const at = stops.indexOf(document.activeElement);
   e.preventDefault();
-  (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+  stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
 });
-matchMedia('(min-width:961px)').addEventListener('change', (e) => {
-  if (e.matches && menu.classList.contains('open')) setMenu(false);
-});
+matchMedia('(min-width:961px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 
-/* ---------- scroll: nav, hero drift, service photo ---------- */
+/* ---------- scroll: nav, phone bar, hero drift, service photo ---------- */
+const isWide = matchMedia('(min-width:761px)');
+const hero = $('top');
+const contact = $('contact');
 const services = [...document.querySelectorAll('.svc')];
 const frames = [...document.querySelectorAll('.svc-frame img')];
 let isQueued = false;
 function onFrame() {
   isQueued = false;
   const vh = innerHeight;
-  const isPastHero = scrollY > vh * 0.7;
+  const heroBottom = hero.getBoundingClientRect().bottom;
+  const isPastHero = heroBottom < vh * 0.3;
   $('nav').classList.toggle('show', isPastHero);
-  $('bar').classList.toggle('show', isPastHero);
-  if (!isCalm && scrollY < vh * 1.2) $('hero-photo').style.transform = `translateY(${scrollY * 0.18}px)`;
-  const passed = services.filter((s) => s.getBoundingClientRect().top < vh * 0.5).length;
+  // The bar steps aside at the contact section so it never covers the form or the keyboard.
+  $('bar').classList.toggle('show', isPastHero && contact.getBoundingClientRect().top > vh * 0.75);
+  if (!isWide.matches) return;
+  if (!isCalm && heroBottom > 0) $('hero-photo').style.transform = `translate3d(0,${Math.max(0, scrollY) * 0.18}px,0)`;
+  const passed = services.filter((s) => {
+    const box = s.getBoundingClientRect();
+    return box.top + box.height / 2 < vh * 0.8;
+  }).length;
   const current = Math.max(0, passed - 1);
   // Earlier photos stay underneath, so each new one wipes up over the last.
   frames.forEach((img, i) => img.classList.toggle('on', i <= current));
 }
-addEventListener('scroll', () => {
+function queueFrame() {
   if (isQueued) return;
   isQueued = true;
   requestAnimationFrame(onFrame);
-}, { passive: true });
+}
+addEventListener('scroll', queueFrame, { passive: true });
+addEventListener('resize', queueFrame);
+isWide.addEventListener('change', () => { $('hero-photo').style.transform = ''; queueFrame(); });
 onFrame();
 
 // Watch the wrapper, never the clipped image: a clipped element reports no intersection.
@@ -78,8 +90,8 @@ const chips = [...OUTSIDE, ...INSIDE].map((part) => {
   chip.setAttribute('aria-pressed', 'false');
   chip.addEventListener('click', () => toggle(part));
   const shape = shapes.find((s) => s.dataset.part === part);
-  chip.addEventListener('mouseenter', () => shape.classList.add('hot'));
-  chip.addEventListener('mouseleave', () => shape.classList.remove('hot'));
+  chip.addEventListener('pointerenter', (e) => shape.classList.toggle('hot', e.pointerType === 'mouse'));
+  chip.addEventListener('pointerleave', () => shape.classList.remove('hot'));
   $('chips').append(chip);
   return chip;
 });
@@ -246,11 +258,12 @@ function showPhoto(index) {
   $('box-img').src = img.dataset.full ?? img.getAttribute('src');
   $('box-img').alt = img.alt;
 }
-photos.forEach((img, i) => img.parentElement.addEventListener('click', () => { showPhoto(i); box.showModal(); }));
+photos.forEach((img, i) => img.parentElement.addEventListener('click', () => { showPhoto(i); box.showModal(); root.classList.add('locked'); }));
 $('box-prev').addEventListener('click', () => showPhoto(photoIndex - 1));
 $('box-next').addEventListener('click', () => showPhoto(photoIndex + 1));
 $('box-close').addEventListener('click', () => box.close());
 box.addEventListener('click', (e) => { if (e.target === box || e.target.id === 'box-img') box.close(); });
+box.addEventListener('close', () => root.classList.remove('locked'));
 box.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') showPhoto(photoIndex - 1);
   if (e.key === 'ArrowRight') showPhoto(photoIndex + 1);

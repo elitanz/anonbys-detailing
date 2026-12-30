@@ -19,9 +19,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/sofia-sans-xcond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/yellowtail.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 <script>document.documentElement.classList.add('js')</script>
-<script src="app.js" defer></script>
+<script src="app.js?v=2" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"AutomotiveBusiness","name":"Anonby's Detailing","slogan":"Cleaner. Shinier. Longer.","telephone":"+1-507-456-4124","email":"AnonbysDetailing@gmail.com","founder":{"@type":"Person","name":"Cameron Anonby"},"image":"https://elitanz.github.io/anonbys-detailing/images/og.jpg","makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Exterior Detail"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Interior Detail"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Full Detail"}}]}
 </script>
@@ -38,16 +38,10 @@
     <a href="#contact">Contact</a>
   </nav>
   <a class="nav-call" href="tel:+15074564124">507-456-4124</a>
-  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
+  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 </header>
 
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
-  <div class="menu-top">
-    <a class="mark" href="#top">Anonby’s <span>Detailing</span></a>
-    <button id="menu-close" type="button" aria-label="Close menu"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
   <div class="menu-links">
     <a href="#services">Services</a>
     <a href="#spots">Mark your car</a>
@@ -118,7 +112,7 @@
         <h2>What’s bugging you?</h2>
         <p class="lead">Tap the parts of your car that need work. They’ll go straight into your quote request.</p>
       </div>
-      <svg class="car" id="car" viewBox="30 24 840 372" aria-hidden="true">
+      <svg class="car" id="car" viewBox="39 24 840 372" aria-hidden="true">
         <defs>
           <path id="c-wheelF" d="M150 40h84a9 9 0 0 1 9 9v26H141V49a9 9 0 0 1 9-9Z"/>
           <path id="c-wheelR" d="M664 40h84a9 9 0 0 1 9 9v26H655V49a9 9 0 0 1 9-9Z"/>
